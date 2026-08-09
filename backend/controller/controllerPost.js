@@ -1,19 +1,35 @@
 import Post from "../model/Post.js"
 
+export const handleError = async (res,err) => {
+    if(err.name === "ValidationError")
+    {
+        return res.status(400).json({message : err.message});
+    }
+    if(err.name === "CastError")
+    {
+        return res.status(400).json({message : err.message});
+    }
+    res.status(500).json({message : err.message});
+}
 export const getPosts = async (req,res) => {
     try
     {
-        const post = await Post.find();
-        res.status(200).json({post});
+        const posts = await Post.find();
+        res.status(200).json({count : posts.length ,posts});
     }
     catch(err)
     {
-        res.status(500).json({message : err.message});
+       handleError(res,err);
     }
 }
 
 export const createPost = async (req,res) => {
     const {title,content,author} = req.body;
+    if(!title || !content || !author)
+    {
+        return res.status(400).json({message : "Title,content and author are required"});
+    }
+
     try
     {   
         const post = new Post({title,content,author});
@@ -22,7 +38,7 @@ export const createPost = async (req,res) => {
     }
     catch(err)
     {
-        res.status(500).json({message : err.message});
+        handleError(res,err);
     }
 }
 
@@ -36,11 +52,11 @@ export const updatePost = async (req,res) => {
         if (!updatedPost) {
       return res.status(404).json({ message: 'Post not found' });
     }
-        res.status(200).json(updatePost);
+        res.status(200).json(updatedPost);
     }
     catch(err)
     {
-        res.status(500).json({message : err.message});
+        handleError(res,err);
     }
 
 }
@@ -49,11 +65,32 @@ export const deletePost = async (req,res) => {
     const {id} = req.params;
     try
     {
-        await Post.findByIdAndDelete(id);
-        res.status(500).json({message : "Blog deleted successfully"});
+        const deletePost = await Post.findByIdAndDelete(id);
+        if(!deletePost)
+        {
+            return res.status(404).json({message : "Post not found"});
+        }
+        res.status(200).json({message : "Blog deleted successfully"});
     }
     catch(err)
     {
-        res.status(500).json({message : err.message});
+        handleError(res,err);
+    }
+}
+
+export const getPostById = async (req,res) => {
+    const {id} = req.params;
+    try
+    {
+        const post = await Post.findById(id);
+        if(!post)
+        {
+            return res.status(404).json({message : "Post not found"});
+        }
+        res.status(200).json({post});
+    }
+    catch(err)
+    {
+       handleError(res,err);
     }
 }
