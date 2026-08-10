@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import BlogForm from '../components/BlogForm'
 import { createPost } from '../services/api'
 
@@ -13,6 +14,7 @@ export default function CreatePostPage() {
     setSaving(true)
     try {
       await createPost(values)
+      toast.success('Blog post created successfully')
       navigate('/')
     } catch (err) {
       setError(err.message || 'Unable to create post')

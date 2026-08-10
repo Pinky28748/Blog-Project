@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { fetchPosts, deletePost } from '../services/api'
 import BlogList from '../components/BlogList'
 import Pagination from '../components/Pagination'
@@ -71,6 +72,7 @@ export default function HomePage() {
       await deletePost(deletePostId)
       setPosts((current) => current.filter((post) => (post._id ?? post.id) !== deletePostId))
       setDeletePostId(null)
+      toast.success('Blog post deleted successfully')
     } catch (err) {
       setError(err.message || 'Delete failed')
     }
@@ -88,9 +90,6 @@ export default function HomePage() {
           <h2>Latest Blog Posts</h2>
           <p>Browse recent posts, filter by title or author, and manage your blog content.</p>
         </div>
-        <button className="button primary" type="button" onClick={() => navigate('/create')}>
-          Write New Post
-        </button>
       </div>
 
       <form className="filter-form" onSubmit={handleSearch}>

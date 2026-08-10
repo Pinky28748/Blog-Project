@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import BlogForm from '../components/BlogForm'
 import { fetchPostById, updatePost } from '../services/api'
 
@@ -32,6 +33,7 @@ export default function EditPostPage() {
     setSaving(true)
     try {
       await updatePost(id, values)
+      toast.success('Blog post updated successfully')
       navigate('/')
     } catch (err) {
       setError(err.message || 'Unable to update post')
