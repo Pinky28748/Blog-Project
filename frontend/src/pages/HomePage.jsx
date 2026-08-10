@@ -3,6 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { fetchPosts, deletePost } from '../services/api'
 import BlogList from '../components/BlogList'
 import Pagination from '../components/Pagination'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogActions from '@mui/material/DialogActions'
+import Button from '@mui/material/Button'
 
 const DEFAULT_LIMIT = 5
 
@@ -15,6 +21,8 @@ export default function HomePage() {
   const [totalPages, setTotalPages] = useState(1)
   const [searchValues, setSearchValues] = useState({ title: '', author: '' })
   const [filters, setFilters] = useState({ title: '', author: '' })
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deletePostId, setDeletePostId] = useState(null)
 
   useEffect(() => {
     async function loadPosts() {
@@ -51,28 +59,37 @@ export default function HomePage() {
     setPage(1)
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this post?')) {
-      return
-    }
+  const handleDeleteClick = (id) => {
+    setDeletePostId(id)
+    setDeleteDialogOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    setDeleteDialogOpen(false)
 
     try {
-      await deletePost(id)
-      setPosts((current) => current.filter((post) => (post._id ?? post.id) !== id))
+      await deletePost(deletePostId)
+      setPosts((current) => current.filter((post) => (post._id ?? post.id) !== deletePostId))
+      setDeletePostId(null)
     } catch (err) {
       setError(err.message || 'Delete failed')
     }
+  }
+
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false)
+    setDeletePostId(null)
   }
 
   return (
     <section className="page-container">
       <div className="page-header">
         <div>
-          <h2>Blog list</h2>
-          <p>Use filters and pagination to browse the posts from your backend.</p>
+          <h2>Latest Blog Posts</h2>
+          <p>Browse recent posts, filter by title or author, and manage your blog content.</p>
         </div>
         <button className="button primary" type="button" onClick={() => navigate('/create')}>
-          Create New Post
+          Write New Post
         </button>
       </div>
 
@@ -103,12 +120,27 @@ export default function HomePage() {
         </div>
       </form>
 
+      <Dialog open={deleteDialogOpen} onClose={handleDeleteCancel}>
+        <DialogTitle>Delete post?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to delete this post? This action cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleDeleteCancel}>Cancel</Button>
+          <Button onClick={handleDeleteConfirm} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       {error && <div className="alert error">{error}</div>}
       {loading ? (
         <div className="loader">Loading posts…</div>
       ) : (
         <>
-          <BlogList posts={posts} onEdit={(id) => navigate(`/edit/${id}`)} onDelete={handleDelete} />
+          <BlogList posts={posts} onEdit={(id) => navigate(`/edit/${id}`)} onDelete={handleDeleteClick} />
           <Pagination
             currentPage={page}
             totalPages={totalPages}

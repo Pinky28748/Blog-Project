@@ -26,7 +26,7 @@ export default function BlogForm({ initialValues = emptyForm, onSubmit, submitLa
   return (
     <form className="blog-form" onSubmit={handleSubmit}>
       <label>
-        Title
+        Post title
         <input name="title" value={form.title} onChange={handleChange} required />
       </label>
       <label>
@@ -34,7 +34,7 @@ export default function BlogForm({ initialValues = emptyForm, onSubmit, submitLa
         <input name="author" value={form.author} onChange={handleChange} required />
       </label>
       <label>
-        Content
+        Body
         <textarea name="content" value={form.content} onChange={handleChange} required rows="8" />
       </label>
       <button className="button primary" type="submit">

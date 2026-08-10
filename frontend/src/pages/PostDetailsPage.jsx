@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { fetchPostById, deletePost } from '../services/api'
 
+function formatDate(value) {
+  if (!value) return null
+  return new Date(value).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
 export default function PostDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -47,8 +56,8 @@ export default function PostDetailsPage() {
     <section className="page-container">
       <div className="page-header">
         <div>
-          <h2>Post details</h2>
-          <p>View the selected blog and manage it from here.</p>
+          <h2>Blog Post</h2>
+          <p>Read the full article and update it from this page.</p>
         </div>
         <div className="detail-actions">
           <Link className="button" to={`/edit/${id}`}>
@@ -65,7 +74,10 @@ export default function PostDetailsPage() {
       {post ? (
         <article className="post-detail-card">
           <h3>{post.title}</h3>
-          <p className="post-author">By {post.author || 'Unknown author'}</p>
+          <p className="post-meta">
+            {formatDate(post.createdAt) ? `${formatDate(post.createdAt)} · ` : ''}
+            {post.author || 'Unknown author'}
+          </p>
           <div className="post-detail-content">{post.content}</div>
         </article>
       ) : (
